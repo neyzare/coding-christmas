@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:christmas;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+
+coding-christmas:
+  jwt-secret: dev-secret-dev-secret-dev-secret-dev-secret
+  year: 2026
+  seed-secret: dev-seed-dev-seed-dev-seed-dev-seed-dev
+  # Décommenter pour simuler une date (profil dev uniquement)
+  # fake-today: 2026-12-14

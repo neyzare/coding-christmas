@@ -1,0 +1,153 @@
+<section class="scene" aria-labelledby="titre-sapin">
+  <svg class="ciel" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 100">
+    @for (s of sky; track $index) {
+      <circle [attr.cx]="s.x" [attr.cy]="s.y * 0.75" [attr.r]="s.r * 0.12" [class.scintille]="s.twinkle" [style.animation-delay.s]="s.delay" />
+    }
+  </svg>
+
+  <h1 id="titre-sapin" class="sr-only">Le sapin du calendrier</h1>
+
+  <svg #sapin class="sapin" viewBox="0 0 600 800" preserveAspectRatio="xMidYMax meet" role="group" aria-label="Le sapin : vingt-quatre décorations, une par jour de décembre">
+    <defs>
+      <!-- trait de plume légèrement tremblé, et hachures à la place d'un dégradé -->
+      <filter id="plume"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3" /><feDisplacementMap in="SourceGraphic" scale="2.5" /></filter>
+      <pattern id="hachures" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+        <path d="M0 0v5" stroke="#0f2118" stroke-opacity=".35" stroke-width="1" />
+      </pattern>
+      <radialGradient id="halo-sapin">
+        <stop offset="0" stop-color="#E2C76B" stop-opacity=".55" />
+        <stop offset="1" stop-color="#E2C76B" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="halo-case">
+        <stop offset=".45" stop-color="#F3DD8E" stop-opacity=".75" />
+        <stop offset="1" stop-color="#F3DD8E" stop-opacity="0" />
+      </radialGradient>
+      <filter id="lueur" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="4" result="b" />
+        <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+      <symbol id="cadenas" viewBox="0 0 16 18">
+        <path d="M4.5 8V5.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="#2A1F17" stroke-width="1.8" />
+        <rect x="2" y="8" width="12" height="9" rx="1.5" fill="#c9bfa6" stroke="#2A1F17" stroke-width="1.2" />
+        <circle cx="8" cy="12.3" r="1.3" fill="#2A1F17" />
+      </symbol>
+      <symbol id="badge" viewBox="-12 -12 24 24">
+        <path d="M0-10 2.9-3.6 9.5-3.1 4.5 1.3 6 8 0 4.6-6 8-4.5 1.3-9.5-3.1-2.9-3.6Z" stroke="#2A1F17" stroke-width="1" stroke-linejoin="round" />
+      </symbol>
+    </defs>
+
+    <ellipse cx="300" cy="420" rx="320" ry="380" fill="url(#halo-sapin)" [attr.opacity]="halo()" />
+
+    <!-- sol enneigé, tronc, paquets -->
+    <path d="M-2000 800 L-400 800 Q100 728 300 732 T1000 800 L2600 800 V1400 H-2000 Z" fill="#E7ECF0" />
+    <path d="M-400 800 Q100 746 300 750 T1000 800" fill="none" stroke="#c9d3dc" stroke-width="2" />
+    <path d="M276 690 L272 742 Q300 748 328 742 L324 690 Z" fill="#5b3a24" stroke="#2A1F17" stroke-width="1.2" />
+    <path d="M286 700 l-2 34 M304 702 l1 32 M316 698 l2 30" stroke="#3d2616" stroke-width="1.2" />
+    <g class="cadeaux" aria-hidden="true">
+      <rect x="196" y="716" width="54" height="38" fill="#A3242B" stroke="#2A1F17" stroke-width="1.2" transform="rotate(-3 223 735)" />
+      <rect x="219" y="716" width="8" height="38" fill="#C9A227" transform="rotate(-3 223 735)" />
+      <rect x="338" y="726" width="46" height="30" fill="#F4ECD8" stroke="#2A1F17" stroke-width="1.2" transform="rotate(2 361 741)" />
+      <rect x="338" y="737" width="46" height="7" fill="#1F3B2D" transform="rotate(2 361 741)" />
+      <rect x="384" y="740" width="30" height="22" fill="#2B3F6B" stroke="#2A1F17" stroke-width="1.2" />
+      <path d="M399 740 c-6-8-13-3-6 0 M399 740 c6-8 13-3 6 0" stroke="#C9A227" stroke-width="2" fill="none" />
+    </g>
+
+    <g filter="url(#plume)">
+      @for (t of tiers; track $index) {
+        <path [attr.d]="t.body" fill="#1F3B2D" stroke="#0f2118" stroke-width="1.6" stroke-linejoin="round" />
+        <path [attr.d]="t.body" fill="url(#hachures)" />
+        <path [attr.d]="t.needles" stroke="#0f2118" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round" fill="none" />
+      }
+      <!-- la neige après tous les étages, sinon l'étage du dessus la cache -->
+      @for (t of tiers; track $index) {
+        <path class="neige-posee" [attr.d]="t.snow" fill="#EEF2F5" [style.animation-delay.s]="$index * 1.5" />
+      }
+    </g>
+
+    <!-- guirlandes : une ampoule par étoile gagnée -->
+    @for (g of garlands; track $index) {
+      <path [attr.d]="g" fill="none" stroke="#0b1710" stroke-width="1.4" />
+    }
+    @for (b of bulbs; track $index) {
+      <g class="ampoule" [class.allumee]="$index < stars()">
+        <circle class="lueur" [attr.cx]="b.x" [attr.cy]="b.y" r="6" [attr.fill]="b.color" [style.animation-delay.s]="b.delay" />
+        <circle [attr.cx]="b.x" [attr.cy]="b.y" r="4.2" [attr.fill]="$index < stars() ? b.color : '#24382c'" />
+      </g>
+    }
+
+    <!-- les 23 décorations -->
+    @for (s of spots; track track(s)) {
+      <g class="case" [class]="'case ' + state(s.day)" [attr.transform]="'translate(' + s.x + ' ' + s.y + ')'"
+         tabindex="0" role="button" [attr.aria-label]="label(s.day)"
+         (click)="open(s.day, $event)" (keydown.enter)="key(s.day, $event)" (keydown.space)="key(s.day, $event)">
+        <g class="pendule">
+          <circle class="halo" r="36" fill="url(#halo-case)" />
+          <circle class="zone" r="30" fill="transparent" />
+          <circle class="anneau" r="31" />
+          <g class="corps">
+            @switch (s.kind) {
+              @case ('boule') {
+                <line x1="0" y1="-40" x2="0" y2="-26" stroke="#d9cfb4" stroke-width="1" />
+                <rect x="-6" y="-26" width="12" height="6" rx="1" fill="#C9A227" stroke="#2A1F17" stroke-width=".8" />
+                <circle r="21" [attr.fill]="s.color" stroke="#2A1F17" stroke-opacity=".6" stroke-width="1.2" />
+                <path d="M-13-6a14 14 0 0 1 9-9" stroke="#F4ECD8" stroke-opacity=".7" stroke-width="2" fill="none" stroke-linecap="round" />
+                <text y="7" [attr.fill]="s.ink" class="numero">{{ s.day }}</text>
+              }
+              @case ('paquet') {
+                <line x1="0" y1="-40" x2="0" y2="-22" stroke="#d9cfb4" stroke-width="1" />
+                <rect x="-19" y="-16" width="38" height="32" rx="1" [attr.fill]="s.color" stroke="#2A1F17" stroke-width="1.2" />
+                <rect x="-3" y="-16" width="6" height="32" [attr.fill]="s.ribbon" />
+                <rect x="-19" y="-3" width="38" height="6" [attr.fill]="s.ribbon" />
+                <path d="M0-16c-9-10-17-3-8 1zM0-16c9-10 17-3 8 1z" [attr.fill]="s.ribbon" stroke="#2A1F17" stroke-width=".8" />
+                <circle r="10.5" fill="#F4ECD8" stroke="#2A1F17" stroke-width=".9" />
+                <text y="4.6" fill="#2A1F17" class="numero petit">{{ s.day }}</text>
+              }
+              @case ('etiquette') {
+                <path d="M0-40 L-12-3" stroke="#d9cfb4" stroke-width="1" />
+                <path d="M-12-14 H19 V14 H-12 L-21 0 Z" fill="#F4ECD8" stroke="#2A1F17" stroke-width="1.1" stroke-linejoin="round" />
+                <circle cx="-12" cy="0" r="2.6" fill="#14213D" />
+                <path d="M-8 9 H16" [attr.stroke]="s.ribbon" stroke-width="1.4" />
+                <text x="4" y="5" fill="#2A1F17" class="numero">{{ s.day }}</text>
+              }
+            }
+          </g>
+          @if (state(s.day) === 'verrouillee') {
+            <use href="#cadenas" x="8" y="4" width="18" height="20" />
+          }
+          @if (state(s.day) === 'argent' || state(s.day) === 'or') {
+            <use href="#badge" x="10" y="-30" width="18" height="18" class="badge" />
+          }
+        </g>
+      </g>
+    }
+
+    <!-- l'étoile du sommet : le 24 -->
+    <g class="case etoile" [class]="'case etoile ' + state(24)" tabindex="0" role="button" [attr.aria-label]="label(24)"
+       (click)="open(24, $event)" (keydown.enter)="key(24, $event)" (keydown.space)="key(24, $event)">
+      <g class="pendule">
+        <circle class="halo" cx="300" cy="66" r="64" fill="url(#halo-case)" />
+        <circle class="anneau" cx="300" cy="66" r="52" />
+        <path class="corps" [attr.d]="starPath" stroke="#2A1F17" stroke-width="1.4" stroke-linejoin="round" />
+        <text x="300" y="74" class="numero">24</text>
+        @if (state(24) === 'verrouillee') {
+          <use href="#cadenas" x="318" y="74" width="18" height="20" />
+        }
+        @if (state(24) === 'argent' || state(24) === 'or') {
+          <use href="#badge" x="328" y="22" width="20" height="20" class="badge" />
+        }
+      </g>
+    </g>
+  </svg>
+
+  <div class="cartouche papier">
+    <p class="annee">Décembre {{ year() }}</p>
+    @if (days.error()) {
+      <p>Le sapin n'arrive pas à joindre l'atelier. Réessaie dans un moment.</p>
+    } @else if (auth.loggedIn()) {
+      <p><strong>{{ stars() }}</strong> {{ stars() > 1 ? 'étoiles' : 'étoile' }} sur 48. Chaque étoile allume une ampoule.</p>
+    } @else {
+      <p>Tu peux te promener sans compte. Pour récupérer tes inputs et gagner des étoiles, <a routerLink="/connexion">connecte-toi</a>.</p>
+    }
+    <p class="message" aria-live="polite">{{ message() }}</p>
+  </div>
+</section>

@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: christmas
+      POSTGRES_USER: christmas
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?à définir dans .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U christmas -d christmas"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/christmas
+      DB_USER: christmas
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?à définir dans .env}
+      SEED_SECRET: ${SEED_SECRET:?à définir dans .env}
+      CHRISTMAS_YEAR: ${CHRISTMAS_YEAR:?à définir dans .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${PORT:-8088}:8080"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

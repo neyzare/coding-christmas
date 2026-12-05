@@ -1,0 +1,103 @@
+<div class="page">
+  <a routerLink="/" class="retour">
+    <svg viewBox="0 0 20 12" aria-hidden="true"><path d="M7 1 2 6l5 5M2 6h17" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+    Retour au sapin
+  </a>
+
+  <article #feuille class="feuille papier" aria-labelledby="titre-jour">
+    <header class="tete">
+      <p class="date">{{ date(n()) }}</p>
+      <h1 id="titre-jour">Jour {{ n() }}</h1>
+      @if (data(); as v) {
+        <p class="etoiles" [attr.aria-label]="v.stars + ' étoile' + (v.stars > 1 ? 's' : '') + ' sur 2'">
+          @for (i of [1, 2]; track i) {
+            <svg viewBox="-12 -12 24 24" aria-hidden="true" [class.gagnee]="v.stars >= i" [class.or]="v.stars === 2">
+              <path d="M0-10 2.9-3.6 9.5-3.1 4.5 1.3 6 8 0 4.6-6 8-4.5 1.3-9.5-3.1-2.9-3.6Z" />
+            </svg>
+          }
+        </p>
+      }
+    </header>
+
+    @if (view.isLoading() && !data()) {
+      <p class="attente">On déplie la lettre…</p>
+    } @else if (status() === 403) {
+      <div class="ferme">
+        <p>Cette case n'est pas encore ouverte. Elle s'ouvrira le {{ date(n()) }} à minuit, heure de Paris.</p>
+        <p>Gustave dit que l'attente fait partie du cadeau. Personne ne lui a demandé son avis.</p>
+      </div>
+    } @else if (status() === 404 || !data() && !view.isLoading()) {
+      <p class="ferme">Cette page du livre est encore blanche. Reviens un peu plus tard.</p>
+    } @else if (data(); as v) {
+      <div class="histoire" [innerHTML]="v.story | md"></div>
+
+      <svg class="separateur" viewBox="0 0 240 24" aria-hidden="true">
+        <path d="M10 12h86M144 12h86" stroke="#2A1F17" stroke-opacity=".4" />
+        <path d="M120 12c-5-7-14-8-19-4 4 0 5 3 4 6 3-1 6 1 6 4 2-3 6-4 9-6z" fill="#2F5642" />
+        <path d="M120 12c5-7 14-8 19-4-4 0-5 3-4 6-3-1-6 1-6 4-2-3-6-4-9-6z" fill="#1F3B2D" />
+        <circle cx="117.5" cy="13" r="2.6" fill="#A3242B" /><circle cx="122.5" cy="13.6" r="2.4" fill="#A3242B" /><circle cx="120" cy="9.8" r="2.2" fill="#c0333a" />
+      </svg>
+
+      <section class="enonce" aria-label="Première partie">
+        <div [innerHTML]="v.part1 | md"></div>
+        @if (v.answer1) {
+          <p class="tampon">Ta réponse : <code>{{ v.answer1 }}</code>. Première étoile obtenue.</p>
+        }
+      </section>
+
+      @if (v.part2) {
+        <section class="enonce partie2" aria-label="Deuxième partie">
+          <div [innerHTML]="v.part2 | md"></div>
+          @if (v.answer2) {
+            <p class="tampon or">Ta réponse : <code>{{ v.answer2 }}</code>. Les deux étoiles de ce jour sont à toi.</p>
+          }
+        </section>
+      }
+
+      @if (part() <= 2) {
+        <section class="atelier" aria-label="Ton input et ta réponse">
+          @if (!auth.loggedIn()) {
+            <p class="invite">
+              Pour récupérer ton input et proposer une réponse, il te faut un compte.
+              <a routerLink="/connexion" [queryParams]="{ retour: '/jour/' + n() }">Se connecter ou s'inscrire</a>
+            </p>
+          } @else {
+            <div class="input-zone">
+              @if (input() === null) {
+                <button type="button" class="bouton" (click)="fetchInput()" [disabled]="loadingInput()">
+                  <svg viewBox="0 0 20 20" aria-hidden="true" width="18"><path d="M4 2h9l3 3v13H4z M13 2v3h3 M7 9h6M7 12h6M7 15h4" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>
+                  {{ loadingInput() ? 'Impression en cours…' : 'Récupérer mon input' }}
+                </button>
+              } @else {
+                <div class="impression">
+                  <div class="actions">
+                    <span>Ton input, {{ input()!.split('\n').length }} lignes</span>
+                    <button type="button" class="bouton discret" (click)="copy()">{{ copied() ? 'Copié' : 'Copier' }}</button>
+                    <button type="button" class="bouton discret" (click)="download()">Télécharger</button>
+                  </div>
+                  <pre tabindex="0" aria-label="Ton input">{{ input() }}</pre>
+                </div>
+              }
+            </div>
+
+            <form class="reponse" (ngSubmit)="submit()">
+              <label for="reponse">Ta réponse, {{ part() === 1 ? 'première' : 'deuxième' }} partie</label>
+              <div class="ligne">
+                <input id="reponse" name="reponse" class="champ" autocomplete="off" spellcheck="false" maxlength="200"
+                       [ngModel]="answer()" (ngModelChange)="answer.set($event)" [disabled]="wait() > 0" />
+                <button class="bouton plein" type="submit" [disabled]="!answer().trim() || wait() > 0 || sending()">Envoyer</button>
+              </div>
+              @if (wait() > 0) {
+                <p class="attente-reponse">Prochain essai possible dans {{ duration(wait()) }}.</p>
+              }
+            </form>
+          }
+        </section>
+      }
+
+      @if (feedback(); as f) {
+        <p class="retour-reponse" [class.juste]="f.ok">{{ f.text }}</p>
+      }
+    }
+  </article>
+</div>

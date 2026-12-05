@@ -1,0 +1,43 @@
+# Secrets locaux (seul le modèle est versionné)
+.env
+.env.*
+!.env.example
+
+# Builds et dépendances : régénérés par Maven, npm et Angular
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/out-tsc/
+coverage/
+
+# Documentation interne : seul le README est publié
+DEPLOIEMENT.md
+DEVELOPPEMENT.md
+SECURITE.md
+
+# Fichiers d'Angular CLI inutilisés ici
+# README généré par « ng new », remplacé par celui de la racine
+frontend/README.md
+# aucun test front : la cible « test » n'existe pas
+frontend/tsconfig.spec.json
+
+# Éditeurs et IDE
+.idea/
+.vscode/
+*.iml
+*.swp
+.history/
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Doublons créés par la synchronisation iCloud du Bureau (« Fichier 2.java »)
+* 2
+* 2.*
+
+# Journaux et fichiers temporaires
+*.log
+*.tmp
+*.orig

@@ -1,0 +1,14 @@
+patins 4
+brancards 2
+caisse 3
+banquette 1
+vernis 5
+attelage 2
+
+patins -> brancards
+brancards -> caisse
+patins -> banquette
+banquette -> caisse
+caisse -> vernis
+banquette -> attelage
+vernis -> attelage

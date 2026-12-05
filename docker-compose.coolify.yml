@@ -1,0 +1,44 @@
+# Déploiement Coolify (build pack « Docker Compose »). Voir DEPLOIEMENT.md.
+# Coolify fournit le proxy et le HTTPS : aucun port n'est publié sur la machine.
+# Les variables SERVICE_* sont générées par Coolify au premier déploiement, puis gardées.
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: christmas
+      POSTGRES_USER: christmas
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U christmas -d christmas"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/christmas
+      DB_USER: christmas
+      DB_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      JWT_SECRET: ${SERVICE_BASE64_64_JWT}
+      SEED_SECRET: ${SERVICE_BASE64_64_SEED}
+      CHRISTMAS_YEAR: ${CHRISTMAS_YEAR:-2026}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    environment:
+      # indique à Coolify que le site est servi par ce conteneur, sur le port 8080
+      - SERVICE_FQDN_FRONTEND_8080
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
