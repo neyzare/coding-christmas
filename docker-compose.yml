@@ -12,7 +12,8 @@ services:
       interval: 5s
       retries: 10
 
-  backend:
+  # nom unique : sur le réseau partagé de Coolify, « backend » peut désigner un autre conteneur
+  coding-christmas-api:
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -32,7 +33,7 @@ services:
     ports:
       - "${PORT:-8088}:8080"
     depends_on:
-      - backend
+      - coding-christmas-api
 
 volumes:
   pgdata:
