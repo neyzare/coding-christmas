@@ -11,11 +11,12 @@ services:
       dockerfile: backend/Dockerfile
     restart: unless-stopped   # redémarre tant que la base n'est pas joignable
     environment:
-      # À remplir dans Coolify, onglet Environment Variables, à partir de la page de la base :
+      # Obligatoires (« :? ») : à remplir dans Coolify, onglet Environment Variables, d'après la page de la base.
+      # Vide, DB_USER ferait se connecter le pilote sous l'utilisateur système du conteneur (« atelier »).
       # DB_URL = jdbc:postgresql://<hôte interne de la base>:5432/<nom de la base>
-      DB_URL: ${DB_URL}
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
+      DB_URL: ${DB_URL:?}
+      DB_USER: ${DB_USER:?}
+      DB_PASSWORD: ${DB_PASSWORD:?}
       # Générés par Coolify au premier déploiement, puis gardés
       JWT_SECRET: ${SERVICE_BASE64_64_JWT}
       SEED_SECRET: ${SERVICE_BASE64_64_SEED}
