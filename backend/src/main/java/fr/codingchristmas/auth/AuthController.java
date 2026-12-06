@@ -56,6 +56,9 @@ public class AuthController {
         if (c.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mot de passe trop long.");
         }
+        if (ForbiddenUsernames.isForbidden(c.username())) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Ce pseudo n'est pas accepté.");
+        }
         if (users.existsByUsernameKey(UserRepository.key(c.username()))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ce pseudo est déjà pris.");
         }

@@ -75,6 +75,7 @@ export class LoginPage {
       error: (e: HttpErrorResponse) => {
         this.busy.set(false);
         this.error.set(e.status === 409 ? 'Ce pseudo est déjà pris.'
+          : e.status === 422 ? "Ce pseudo n'est pas accepté. Choisis-en un autre."
           : e.status === 401 ? 'Pseudo ou mot de passe incorrect.'
           : e.status === 400 ? 'Ces informations ne sont pas acceptées. Vérifie le format.'
           : "L'atelier ne répond pas. Réessaie dans un moment.");
